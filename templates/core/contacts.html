@@ -1,7 +1,14 @@
-﻿{% extends "base.html" %}
-{% block title %}contacts · {{ SITE.name }}{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Контакты · {{ SITE.name }}{% endblock %}
 {% block content %}
-  <h1>Контакты</h1>
-  <p>Адрес организации: ул. Маршала Говорова, 34, Санкт-Петербург, 198095</p>
-<p> </p>
+<h1>Контакты</h1>
+<div class="split">
+<section class="panel"><h2>Как записаться</h2>
+<p>Позвоните или напишите руководителю проекта. Назовите проект «Юные картографы» и уточните условия участия, расписание и свободные места.</p>
+{% include 'partials/contact_links.html' %}
+<a href="https://cdutt.kirov.spb.ru/">Сайт центра ↗</a></section>
+<section class="panel"><h2>Адрес центра</h2><p>198095, Санкт-Петербург,<br>ул. Маршала Говорова, д. 34</p>
+<p>Перед визитом уточните часы приёма. Место встречи на тренировке может отличаться от адреса центра.</p>
+<a class="btn" href="https://yandex.ru/maps/?text=Санкт-Петербург%2C%20Маршала%20Говорова%2034">Открыть в Яндекс Картах ↗</a></section>
+</div>
 {% endblock %}

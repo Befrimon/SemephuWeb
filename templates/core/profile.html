@@ -1,32 +1,13 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
 {% load core_extras %}
 {% block title %}Профиль · {{ SITE.name }}{% endblock %}
 {% block content %}
-  <h1>Мои результаты</h1>
-  <div class="tb">
-    <table class="rec">
-      <thead>
-        <tr>
-          <th>Соревнование</th><th>Дата</th><th>Карта</th><th>Группа</th><th>Результат</th><th>Время лидера</th><th>Доступ</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for r in results %}
-          <tr>
-            <td>{% if r.splits_url %}<a href="{{ r.splits_url }}" target="_blank" rel="noopener" title="Сплиты на внешнем сайте">{{ r.course.name }}</a>{% else %}{{ r.course.name }}{% endif %}</td>
-            <td>{{ r.course.date|date:"d.m.Y" }}</td>
-            <td><a href="{% url 'map_detail' r.course.map_id %}">{{ r.course.map.name }}</a></td>
-            <td>{{ r.course.category }}</td>
-            <td>{{ r.time|duration }}</td>
-            <td>{{ r.course.leader_time|duration }}</td>
-            <td>{% if r.public and r.course.public %}<span class="badge">Виден всем</span>{% else %}<span class="badge hid">Только вам</span>{% endif %}</td>
-          </tr>
-        {% empty %}
-          <tr><td colspan="7">У вас пока нет результатов.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-
-  {% include "partials/pagination.html" %}
+<div class="section-head"><h1>{{ user.user_name }}</h1>
+<div class="actions">{% if user.is_staff %}<a href="{% url 'admin:index' %}">Администрирование</a>{% endif %}
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn outline">Выйти</button></form></div></div>
+<h2>Мои результаты</h2>
+{% if results %}
+<div class="stats"><p>Прохождений<strong>{{ summary.count }}</strong></p><p>Общее время<strong>{{ summary.total|duration }}</strong></p><p>Лучшее время<strong>{{ summary.best|duration }}</strong></p><p>Призовых мест<strong>{{ summary.podiums }}</strong></p></div>
+{% include 'core/_results.html' with personal=True %}
+{% else %}<p>Здесь появится история прохождений после отправки результатов из приложения.</p><a href="{% url 'maps' %}">Найти дистанцию →</a>{% endif %}
 {% endblock %}

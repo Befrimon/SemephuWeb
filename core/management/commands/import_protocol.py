@@ -126,7 +126,7 @@ class Command(BaseCommand):
                 course.save(update_fields=['leader_time'])
             _, created = Result.objects.get_or_create(
                 user=users[(r['surname'], r['name'])],
-                course=course,
+                course=course, submission_id=None,
                 defaults={'time': time, 'place': r['place'],
                           'splits_url': '', 'public': opts['public']},
             )

@@ -1,15 +1,54 @@
-﻿{% extends "base.html" %}
-{% block title %}home · {{ SITE.name }}{% endblock %}
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ SITE.name }} · Спортивное ориентирование в Санкт-Петербурге{% endblock %}
 {% block content %}
-  <h1>Главная</h1>
-  <p>Приветствуем вас на сайте проекта «Юный картограф»!<p>
- <p>В рамках нашего проекта школьники разрабатывают карты по спортивному ориентированию и проводят тренировочные старты. Проект реализуется в Кировском районе Санкт-Петербурга. Базовая организация – ЦДЮТТ Кировского р-на СПб.<p>
-<p>На нашем сайте доступны карты, сделанные нашими участниками, а также данные о тренировочных стартах, проводимых по этим картам.<p>
-<p>В проект входит серия мастер-классов по созданию спортивных карт и основам ориентирования. Итог образовательной программы - городской конкурс спортивных карт, выполненных школьниками, под эгидой Федерации спортивного ориентирования Санкт-Петербурга. Набор групп:<p>
-        <p class = "shifted">·Весна 2026 г.</p>
-        <p>·Осень 2026 г.</p>
-        <p>·Весна 2027 г.</p>
-<p>Руководитель проекта Константин Александрович Светланов.<p>
-<p>Проект реализуется при поддержке благотворительного фонда Владимира Потанина.<p>
-
-    {% endblock %}
+<section class="hero">
+  <img class="landscape" src="{% static 'img/orienteering.webp' %}" fetchpriority="high" alt="">
+  <div class="intro">
+    <div class="eyebrow">{% include 'partials/icon.html' with icon='pin' %} Санкт-Петербург</div>
+    <h1>Юные<br>картографы</h1>
+    <p>Школьники создают спортивные карты и проводят старты по ориентированию в Кировском районе Санкт-Петербурга.</p>
+    <div class="actions">
+      <a class="btn" href="{% url 'maps' %}">{% include 'partials/icon.html' with icon='map' %}Банк карт</a>
+      <a class="btn outline" href="{% url 'records' %}">{% include 'partials/icon.html' with icon='results' %}Результаты</a>
+    </div>
+  </div>
+</section>
+{% if news_root %}
+<div class="actions editor"><a class="btn" href="{% url 'wagtailadmin_pages:add' 'news' 'article' news_root %}">+ Добавить новость</a>
+<a href="{% url 'wagtailadmin_explore' news_root %}">Управление новостями →</a></div>
+{% endif %}
+{% if articles %}
+<section class="section"><div class="section-head"><h2>Новости</h2><a href="{% url 'news' %}">Все новости →</a></div>
+{% include 'news/cards.html' %}</section>
+{% endif %}
+<section class="section">
+  <div class="section-head"><h2>Как устроен проект</h2><a href="{% url 'about' %}">О проекте {% include 'partials/icon.html' with icon='arrow' %}</a></div>
+  <div class="grid steps">
+    <article>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 16 24 8l16 8 18-8v41l-18 7-16-8-18 8Z" fill="#e2eee4"/><path d="M24 8v40m16-32v40"/><path d="m11 39 7-12 13 9 17-13" stroke="#b21f65" stroke-dasharray="4 5"/><circle cx="50" cy="22" r="5" fill="#ff813a" stroke="white"/></svg>
+      <h3>Создаём карты</h3><p>Изучаем местность и наносим на карту тропы, здания и рельеф.</p>
+    </article>
+    <article>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="31" cy="32" r="26" fill="#e2eee4"/><path d="M31 6v6m0 40v6M5 32h6m40 0h6"/><path d="m44 15-6 21-14-8Z" fill="#ff813a"/><path d="m18 49 6-21 14 8Z" fill="white"/></svg>
+      <h3>Учимся ориентироваться</h3><p>Читаем условные знаки, работаем с компасом и выбираем путь.</p>
+    </article>
+    <article>
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="m8 53 21-6 26 6-21 6Z" fill="#e2eee4"/><path d="M32 53V32M12 15 32 5l20 10"/><path d="m12 15 20 6 20-6v24l-20 6-20-6Z" fill="white"/><path d="m12 15 20 30-20-6Zm20 6 20 18-20 6Z" fill="#ff813a" stroke="none"/><path d="m12 15 20 6 20-6v24l-20 6-20-6Zm20 6v24"/></svg>
+      <h3>Проводим старты</h3><p>Готовим дистанции и проверяем свои карты на тренировках.</p>
+    </article>
+  </div>
+</section>
+{% if maps %}
+<section class="section"><div class="section-head"><h2>Новые карты</h2><a href="{% url 'maps' %}">Все карты →</a></div>
+{% include 'core/_cards.html' %}</section>
+{% endif %}
+{% if events %}
+<section class="section"><div class="section-head"><h2>Последние старты</h2><a href="{% url 'records' %}">Все результаты →</a></div>
+{% for e in events %}
+<a class="event" href="{% url 'records' %}?course={{ e.name|urlencode }}&amp;map={{ e.map_id }}&amp;date_from={{ e.result_date|date:'Y-m-d' }}&amp;date_to={{ e.result_date|date:'Y-m-d' }}">
+  <strong>{{ e.name }}</strong> <span>{{ e.location }} · {{ e.result_date|date:"d.m.Y" }}</span><span>Участников — {{ e.participants }} →</span>
+</a>{% endfor %}</section>
+{% endif %}
+<aside class="invite"><div><h2>Хотите участвовать?</h2><p>Уточните даты ближайшего набора и наличие мест в ЦДЮТТ Кировского района.</p></div><a class="btn" href="{% url 'contacts' %}">Как записаться →</a></aside>
+{% endblock %}

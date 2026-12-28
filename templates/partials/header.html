@@ -1,37 +1,20 @@
-<header>
-  <div class="top">
-  <button type="button" class="ib burger" id="menu-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Меню">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-  </button>
-
-  <nav id="main-nav" aria-label="Основное меню">
-    {% for name, label in NAV %}
-      <a href="{% url name %}"{% if request.resolver_match.url_name == name or name == 'maps' and request.resolver_match.url_name == 'map_detail' %} class="on" aria-current="page"{% endif %}>{{ label }}</a>
-    {% endfor %}
-  </nav>
-
-    <button type="button" class="ib" id="a11y-toggle" aria-pressed="false" aria-label="Версия для слабовидящих">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
-    </button>
-
-        {% if user.is_authenticated %}
-      {% if user.is_staff %}<a class="ib" href="{% url 'admin:index' %}">Админка</a>{% endif %}
-      <a class="ib" href="{% url 'profile' %}">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 5-7 8-7s7 2 8 7"/></svg>
-        {{ user.user_name }}
-      </a>
-      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="ib" type="submit">Выйти</button></form>
-    {% else %}
-      <a class="ib" href="{% url 'login' %}">Войти</a>
-      <a class="ib" href="{% url 'register' %}">Регистрация</a>
-    {% endif %}
-  </div>
-
-  <div class="ttl">
-    <a href="{% url 'home' %}" aria-label="На главную">
-      {# логотип: замените на <img src="{% static 'img/logo.svg' %}" alt="Логотип"> #}
-      <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Логотип"><circle cx="20" cy="20" r="18" fill="none" stroke="#fff" stroke-width="3"/><path d="M20 6l5 14-5 14-5-14z" fill="#FF8A3D"/></svg>
+{% load static %}
+<header class="header">
+  <div class="wrap head-row">
+    <button class="square burger" id="menu-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Меню">{% include 'partials/icon.html' with icon='menu' %}</button>
+    <a class="brand" href="{% url 'home' %}" aria-label="{{ SITE.name }} — главная">
+      <img width="44" height="44" src="{% static 'img/compass.svg' %}" alt="">Юные<br>картографы
     </a>
-    <b>Юный картограф</b>
+    <nav id="main-nav" aria-label="Основное меню">
+      {% for name, label in NAV %}
+        <a href="{% url name %}" {% if request.resolver_match.url_name == name or name == 'maps' and request.resolver_match.url_name == 'map_detail' %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+      {% if user.is_staff %}<a href="{% url 'admin:index' %}">Админка</a>{% endif %}
+      {% if not user.is_authenticated %}<a class="mobile" href="{% url 'register' %}">Регистрация</a>{% endif %}
+    </nav>
+    <button class="square" id="a11y-toggle" aria-pressed="false" aria-label="Версия для слабовидящих" title="Версия для слабовидящих">{% include 'partials/icon.html' with icon='eye' %}</button>
+    <a class="btn account" href="{% if user.is_authenticated %}{% url 'profile' %}{% else %}{% url 'login' %}{% endif %}">
+      {% include 'partials/icon.html' with icon='user' %}<span>{% if user.is_authenticated %}Профиль{% else %}Войти{% endif %}</span>
+    </a>
   </div>
 </header>

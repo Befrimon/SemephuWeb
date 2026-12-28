@@ -1,14 +1,10 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
 {% block title %}Вход · {{ SITE.name }}{% endblock %}
 {% block content %}
-  <div class="auth card">
-    <h1 style="font-size:26px">Вход</h1>
-    <form method="post">
-      {% csrf_token %}
-      {{ form.as_div }}
-      <input type="hidden" name="next" value="{{ next }}">
-      <button class="btn" type="submit">Войти</button>
-    </form>
-    <p class="m">Нет аккаунта? <a href="{% url 'register' %}">Зарегистрироваться</a></p>
-  </div>
+<section class="panel auth">
+  <h1>Вход</h1>
+  {% include 'registration/_form.html' with action='Войти' %}
+  <p>Нет аккаунта? <a href="{% url 'register' %}">Зарегистрироваться</a></p>
+  <a href="{% url 'contacts' %}">Не получается войти? Связаться с руководителем</a>
+</section>
 {% endblock %}

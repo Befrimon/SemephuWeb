@@ -4,12 +4,11 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
+  <meta name="description" content="{{ page.search_description|default:'Юные картографы — спортивные карты, дистанции и результаты стартов в Кировском районе Санкт-Петербурга.' }}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ SITE.name }}{% endblock %}</title>
   <script>try{if(localStorage.getItem("a11y")==="1")document.documentElement.classList.add("a11y")}catch(e){}</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="{% static 'img/compass.svg' %}">
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   {% block extra_head %}{% endblock %}
   {% include "partials/metrika.html" %}
@@ -18,8 +17,9 @@
   {% if YANDEX_METRIKA_ID %}
   <noscript><div><img src="https://mc.yandex.ru/watch/{{ YANDEX_METRIKA_ID }}" style="position:absolute;left:-9999px;" alt=""></div></noscript>
   {% endif %}
+  <a class="skip" href="#content">К содержанию</a>
   {% include "partials/header.html" %}
-  <main class="main">
+  <main class="wrap" id="content">
     {% block content %}{% endblock %}
   </main>
   {% include "partials/footer.html" %}

@@ -1,7 +1,7 @@
 from django.conf import settings
 
 NAV = [
-    ("home", "Главная"),
+    ("news", "Новости"),
     ("about", "О проекте"),
     ("maps", "Банк карт"),
     ("rules", "Правила"),
@@ -9,14 +9,18 @@ NAV = [
     ("contacts", "Контакты"),
 ]
 
+
 def site(request):
     return {
         "NAV": NAV,
         "SITE": {
-            "name": "Юный картограф",
-            "phone": "телефон",
-            "email": "e-mail",
+            "name": "Юные картографы",
+            "phone": "+7 921 791 4463",
+            "tel": "+79217914463",
+            "email": "svetlanov.konstantin@yandex.ru",
         },
         # на локальной машине счётчик выключен
-        "YANDEX_METRIKA_ID": "" if settings.DEBUG else settings.YANDEX_METRIKA_ID,
+        "YANDEX_METRIKA_ID": ""
+        if settings.DEBUG or not settings.YANDEX_METRIKA_ID.isdecimal()
+        else settings.YANDEX_METRIKA_ID,
     }

@@ -59,6 +59,6 @@ class SiteTests(TestCase):
     def test_registration(self):
         password = "example-test-pw-458"
         response = self.client.post("/accounts/register/", {
-            "user_name": "Спортсмен", "password1": password, "password2": password,
+            "user_name": "Спортсмен", "email": "athlete@example.org", "password1": password, "password2": password,
         })
         self.assertRedirects(response, "/profile/")

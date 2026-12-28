@@ -1,0 +1,9 @@
+{% load wagtailcore_tags wagtailimages_tags %}
+<div class="grid">
+{% for article in articles %}
+<a class="map-card panel" href="{% pageurl article %}">
+  {% if article.cover %}{% image article.cover fill-720x400 loading="lazy" %}{% endif %}
+  <div><time>{{ article.first_published_at|date:"d.m.Y" }}</time><h3>{{ article.title }}</h3><p>{{ article.summary }}</p></div>
+</a>
+{% endfor %}
+</div>

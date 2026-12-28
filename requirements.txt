@@ -9,3 +9,4 @@ whitenoise>=6.7
 gunicorn
 Pillow
 openpyxl>=3.1,<4
+wagtail==8.1.1

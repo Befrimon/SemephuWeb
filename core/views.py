@@ -1,38 +1,75 @@
+from pathlib import Path
+from uuid import UUID, uuid4
+
 from django.contrib.auth import login
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import Q
-from django.shortcuts import redirect
+from django.db.models import Count, F, Q
+from django.http import HttpResponse, HttpResponseBadRequest
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.utils.dateparse import parse_date
-from django.views.generic import DetailView, FormView, ListView
+from django.views.decorators.http import require_POST
+from django.views.generic import DetailView, FormView, ListView, TemplateView
+from wagtail.models import Site
 
+from news.views import published_news
+
+from .catalog import (
+    account_data,
+    open_download,
+    public_results,
+    public_routes,
+    published_maps,
+    with_places,
+)
 from .forms import RegisterForm
-from .models import Course, Map, Result
+from .models import Course, Download
+
+
+class HomeView(TemplateView):
+    template_name = "core/home.html"
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        if self.request.user.has_perm("wagtailadmin.access_admin"):
+            site = Site.find_for_request(self.request)
+            if site:
+                ctx["news_root"] = site.root_page_id
+        ctx["articles"] = published_news(self.request)[:3]
+        ctx["maps"] = published_maps().order_by("-date_added", "-pk")[:3]
+        ctx["events"] = (
+            with_places(public_results())
+            .values("result_date", name=F("course__name"), map_id=F("course__map_id"),
+                    location=F("course__map__name"))
+            .annotate(participants=Count("user_id", distinct=True))
+            .order_by("-result_date", "name", "map_id")[:3]
+        )
+        return ctx
 
 
 # ---------- Банк карт ----------
 
+
 class MapList(ListView):
-    model = Map
     template_name = "core/maps.html"
     context_object_name = "maps"
     paginate_by = 12
 
     def get_queryset(self):
-        qs = Map.objects.all()
+        qs = published_maps()
         q = self.request.GET.get("q", "").strip()
         year = self.request.GET.get("year", "").strip()
         if q:
             qs = qs.filter(Q(name__icontains=q) | Q(location__icontains=q) | Q(author__icontains=q))
         if len(year) <= 4 and year.isdecimal() and int(year) > 0:
             qs = qs.filter(date_added__year=int(year))
-        return qs
+        return qs.order_by("-date_added", "-pk")
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         ctx["q"] = self.request.GET.get("q", "").strip()
         ctx["year"] = self.request.GET.get("year", "").strip()
-        ctx["years"] = Map.objects.dates("date_added", "year", order="DESC")
+        ctx["years"] = published_maps().dates("date_added", "year", order="DESC")
         return ctx
 
 
@@ -51,13 +88,18 @@ def yandex_link(coordinates):
 
 
 class MapDetail(DetailView):
-    model = Map
+    queryset = published_maps()
     template_name = "core/map_detail.html"
     context_object_name = "map_item"
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
+        ctx["routes"] = public_routes().filter(map=self.object).prefetch_related("points")
         ctx["yandex_url"] = yandex_link(self.object.coordinates)
+        try:
+            ctx["file_size"] = self.object.file.size if self.object.file else None
+        except OSError:
+            ctx["file_size"] = None
         return ctx
 
 
@@ -68,7 +110,7 @@ SORTS = {
     "name": "user__user_name",
     "time": "time",
     "category": "course__category",
-    "date": "course__date",
+    "date": "result_date",
     "map": "course__map__name",
 }
 LABELS = {
@@ -110,8 +152,7 @@ class RecordsView(ListView):
         p = self.params
 
         # в общей таблице — только то, что открыто для всех
-        qs = (Result.objects.filter(public=True, course__public=True)
-              .select_related("user", "course", "course__map"))
+        qs = with_places(public_results()).select_related("user", "course", "course__map")
         if p["course"]:
             qs = qs.filter(course__name=p["course"])
         if p["category"]:
@@ -121,17 +162,17 @@ class RecordsView(ListView):
         if p["q"]:
             qs = qs.filter(user__user_name__icontains=p["q"])
         if p["date_from"]:
-            qs = qs.filter(course__date__gte=p["date_from"])
+            qs = qs.filter(result_date__gte=p["date_from"])
         if p["date_to"]:
-            qs = qs.filter(course__date__lte=p["date_to"])
+            qs = qs.filter(result_date__lte=p["date_to"])
 
         if p["sort"]:
             prefix = "-" if p["dir"] == "desc" else ""
             field = prefix + SORTS[p["sort"]]
             ordering = [field] if p["sort"] == "time" else [field, "time"]
         else:
-            ordering = ["-course__date", "course__name", "course__category", "time"]
-        return qs.order_by(*ordering)
+            ordering = ["-result_date", "course__name", "course__category", "time"]
+        return qs.order_by(*ordering, "pk")
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
@@ -153,31 +194,43 @@ class RecordsView(ListView):
                 "state": state,
                 "next_dir": "desc" if state == "asc" else "asc",
                 "aria": {"asc": "ascending", "desc": "descending"}.get(state, "none"),
-                "filtered": filtered[key],
             }
 
-        public_courses = Course.objects.filter(public=True)
-        ctx.update({
-            "cols": cols,
-            "has_filters": any(filtered.values()),
-            "sort": p["sort"],
-            "sort_dir": p["dir"] if p["sort"] else "",
-            "f_course": p["course"],
-            "f_category": p["category"],
-            "f_q": p["q"],
-            "f_map": p["map"],
-            "f_map_name": (Map.objects.filter(pk=p["map"]).values_list("name", flat=True).first()
-                           if p["map"] else ""),
-            "f_date_from": p["date_from"].isoformat() if p["date_from"] else "",
-            "f_date_to": p["date_to"].isoformat() if p["date_to"] else "",
-            "course_names": public_courses.order_by("name").values_list("name", flat=True).distinct(),
-            "categories": public_courses.order_by("category").values_list("category", flat=True).distinct(),
-            "map_choices": Map.objects.filter(courses__public=True).distinct().order_by("name"),
-        })
+        public_courses = Course.objects.filter(map__published=True, public=True)
+        ctx.update(
+            {
+                "cols": cols,
+                "has_filters": any(filtered.values()),
+                "sort": p["sort"],
+                "sort_dir": p["dir"] if p["sort"] else "",
+                "f_course": p["course"],
+                "f_category": p["category"],
+                "f_q": p["q"],
+                "f_map": p["map"],
+                "f_map_name": (
+                    published_maps().filter(pk=p["map"]).values_list("name", flat=True).first()
+                    if p["map"]
+                    else ""
+                ),
+                "f_date_from": p["date_from"].isoformat() if p["date_from"] else "",
+                "f_date_to": p["date_to"].isoformat() if p["date_to"] else "",
+                "course_names": public_courses.order_by("name")
+                .values_list("name", flat=True)
+                .distinct(),
+                "categories": public_courses.order_by("category")
+                .values_list("category", flat=True)
+                .distinct(),
+                "map_choices": published_maps()
+                .filter(courses__public=True)
+                .distinct()
+                .order_by("name"),
+            }
+        )
         return ctx
 
 
 # ---------- Профиль и регистрация ----------
+
 
 class ProfileView(LoginRequiredMixin, ListView):
     template_name = "core/profile.html"
@@ -185,10 +238,11 @@ class ProfileView(LoginRequiredMixin, ListView):
     paginate_by = 25
 
     def get_queryset(self):
-        # все результаты пользователя, в том числе скрытые от общего доступа
-        return (Result.objects.filter(user=self.request.user)
-                .select_related("course", "course__map")
-                .order_by("-course__date", "course__name"))
+        self.summary = account_data(self.request.user)
+        return self.summary.pop("results")
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(summary=self.summary, **kwargs)
 
 
 class RegisterView(FormView):
@@ -203,5 +257,34 @@ class RegisterView(FormView):
 
     def form_valid(self, form):
         user = form.save()
-        login(self.request, user)   # сразу входим после регистрации
+        login(self.request, user)  # сразу входим после регистрации
         return super().form_valid(form)
+
+
+@require_POST
+def download(request, pk, course_id=None):
+    item = get_object_or_404(published_maps(), pk=pk)
+    field = item.file
+    if course_id is not None:
+        field = get_object_or_404(public_routes(), pk=course_id, map=item).route_file
+    try:
+        key = UUID(request.POST["request_id"])
+    except (KeyError, ValueError):
+        return HttpResponseBadRequest()
+    response = open_download(field)
+    event, created = Download.objects.get_or_create(
+        request_id=key,
+        defaults={
+            "map_id": pk,
+            "course_id": course_id,
+            "extension": Path(field.name).suffix[1:].lower(),
+            "kind": "route" if course_id else "clean",
+        },
+    )
+    if (event.map_id, event.course_id) != (pk, course_id):
+        field.close()
+        return HttpResponse(status=409)
+    response["X-File-Format"] = event.extension
+    response["X-Download-New"] = "1" if created else "0"
+    response["X-Download-Next"] = str(uuid4())
+    return response

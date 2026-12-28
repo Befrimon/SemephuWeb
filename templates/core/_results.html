@@ -1,0 +1,28 @@
+{% load core_extras %}
+<table class="results">
+  <thead><tr>
+  {% if personal %}
+  <th>Старт</th><th>Время</th><th>Лидер</th><th>Доступ</th><th>Группа</th><th>Дата</th><th>Карта</th>
+  {% else %}
+  {% for key,col in cols.items %}
+  <th aria-sort="{{ col.aria }}"><a href="{% querystring sort=key dir=col.next_dir page=None %}">{{ col.label }} {% if col.state == 'asc' %}↑{% elif col.state == 'desc' %}↓{% else %}↕{% endif %}</a></th>
+  {% endfor %}
+  {% endif %}
+  </tr></thead>
+  <tbody>
+  {% for r in results %}
+    <tr>
+      <td data-label="Старт">{% if personal %}{{ r.course.name }}{% else %}<a href="{% querystring course=r.course.name page=None %}">{{ r.course.name }}</a>{% endif %}</td>
+      {% if not personal %}<td data-label="Участник"><strong>{{ r.user.user_name }}</strong></td>{% endif %}
+      <td data-label="Время"><span><strong>{{ r.time|duration }}</strong>{% if r.ranking %} · {{ r.ranking }} место{% endif %}</span>
+        {% if r.splits_url %}<br><a href="{{ r.splits_url }}">Сплиты ↗</a>{% endif %}</td>
+      {% if personal %}<td data-label="Лидер">{{ r.course.leader_time|duration }}</td>
+      <td data-label="Доступ">{% if r.public and r.course.public and r.course.map.published %}Публично{% else %}Только вам{% endif %}</td>{% endif %}
+      <td data-label="Группа">{% if personal %}{{ r.course.category }}{% else %}<a href="{% querystring category=r.course.category page=None %}">{{ r.course.category }}</a>{% endif %}</td>
+      <td data-label="Дата">{% if r.finished_at %}{{ r.finished_at|date:'d.m.Y H:i' }}{% else %}{{ r.course.date|date:'d.m.Y' }}{% endif %}</td>
+      <td data-label="Карта">{% if r.course.map.published %}<a href="{% url 'map_detail' r.course.map_id %}">{{ r.course.map.name }}</a>{% else %}{{ r.course.map.name }}{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% include 'partials/pagination.html' %}

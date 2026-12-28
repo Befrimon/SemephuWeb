@@ -1,0 +1,4 @@
+<div class="preview">
+  {% if image %}<img loading="lazy" src="{{ image.url }}" alt="Карта «{{ title }}»">{% endif %}
+  <span {% if image %}hidden{% endif %}>Изображение недоступно</span>
+</div>

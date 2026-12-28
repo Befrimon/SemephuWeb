@@ -179,3 +179,26 @@ docker compose down      # stop the database
 docker compose down -v   # stop the database and remove data
 python manage.py check   # project checks
 ```
+
+## Юные картографы
+
+После обновления установите requirements.txt, выполните `python manage.py migrate` и `python manage.py collectstatic --noinput`. Django Admin доступен в /admin/, редакция Wagtail — в /cms/. Учётная запись суперпользователя общая.
+
+- [Инструкция для организаторов и отчёты](docs/ORGANIZERS.md)
+- [Контракт мобильного API v1](docs/API.md)
+- [Примеры запросов и ответов для школы № 385](docs/school385.json)
+
+### Отдельная демонстрация
+
+Для локальной разработки с PostgreSQL из Docker Compose. Первые три команды выполняются один раз. Синтетические данные не предназначены для прохождения на местности. Не используйте настройки demo на сервере публикации.
+
+```bash
+docker compose exec -T db sh -c 'createdb -U "$POSTGRES_USER" semephu_demo_385'
+python manage.py migrate --settings=config.demo
+python manage.py demo385 --settings=config.demo
+python manage.py runserver 127.0.0.1:8001 --settings=config.demo
+```
+
+Для проверки используйте `python manage.py test`. Сценарии используют отдельную тестовую БД PostgreSQL. Перед публикацией нужны реальные материалы, проверка с приложением и доступ к счётчику организатора.
+
+[Статус по приоритетам и внешние зависимости](docs/STATUS.md)

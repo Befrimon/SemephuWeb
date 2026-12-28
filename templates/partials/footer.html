@@ -1,16 +1,11 @@
-<footer class="ft">
-  <div>
-    <b>Контакты</b><br>
-    {{ SITE.phone }} · {{ SITE.email }}<br>
-    <!--{% for label, url in SITE.socials %}
-      <a href="{{ url }}" target="_blank" rel="noopener">{{ label }}</a>{% if not forloop.last %} · {% endif %}
-    {% endfor %}-->
-  </div>
-
-  <!--<a class="btn" href="{% url 'contacts' %}">Написать нам</a>-->
-
-  <div>
-    {# Сюда вставьте код информера Метрики, если он у вас доступен (см. ниже) #}
+{% load static %}
+<footer>
+  <div class="wrap footer-grid">
+    <div><strong>{{ SITE.name }}</strong><p>Проект ЦДЮТТ Кировского района<br>Санкт-Петербурга</p>
+    <p>При поддержке</p><a class="foundation" href="https://fondpotanin.ru/"><img width="200" height="56" src="{% static "img/potanin.svg" %}" alt="Благотворительный фонд Владимира Потанина"></a></div>
+    <nav aria-label="Разделы сайта">{% for name, label in NAV %}<a href="{% url name %}">{{ label }}</a>{% endfor %}</nav>
+    <div><strong>Контактное лицо</strong>{% include 'partials/contact_links.html' %}</div>
     <a href="#top">Наверх ↑</a>
   </div>
+  <div class="wrap copyright">© {% now "Y" %} {{ SITE.name }} · ЦДЮТТ Кировского района</div>
 </footer>

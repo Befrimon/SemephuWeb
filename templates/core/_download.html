@@ -1,0 +1,6 @@
+{% load core_extras %}
+<form class="download" action="{% if route %}{% url 'download-route' map_item.pk route.pk %}{% else %}{% url 'download' map_item.pk %}{% endif %}" method="post" data-map="{{ map_item.pk }}" data-course="{{ route.pk }}" data-counter="{{ YANDEX_METRIKA_ID }}">
+  {% csrf_token %}<input type="hidden" name="request_id" value="{% download_id %}">
+  <button class="btn">Скачать {% if route %}дистанцию · {% if route.route_file.name|lower|slice:"-3:" == "png" %}PNG{% else %}TIFF{% endif %}{% else %}TIFF{% if file_size %} · {{ file_size|filesizeformat }}{% endif %}{% endif %} ↓</button>
+  <span role="status"></span>
+</form>

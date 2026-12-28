@@ -1,33 +1,18 @@
-﻿{% extends "base.html" %}
+{% extends 'base.html' %}
 {% block title %}Банк карт · {{ SITE.name }}{% endblock %}
 {% block content %}
-  <h1>Банк карт</h1>
-
-  <form class="f" method="get">
-    <input type="search" name="q" value="{{ q }}" placeholder="Название, местность или автор" aria-label="Поиск по картам">
-    <select name="year" aria-label="Год">
-      <option value="">Год: все</option>
-      {% for y in years %}
-        <option value="{{ y.year }}"{% if year == y.year|stringformat:"d" %} selected{% endif %}>{{ y.year }}</option>
-      {% endfor %}
-    </select>
-    <button class="btn" type="submit">Найти</button>
-    {% if q or year %}<a class="btn o" href="{% url 'maps' %}">Сбросить</a>{% endif %}
-  </form>
-
-  <div class="grid">
-    {% for m in maps %}
-      <a class="card" href="{% url 'map_detail' m.pk %}">
-        <div class="thumb"><img src="{{ m.compr_file.url }}" alt="Карта «{{ m.name }}»" loading="lazy"></div>
-        <div class="card-b">
-          <h3>{{ m.name }}</h3>
-          <p class="m">{{ m.location }} · {{ m.date_added.year }}<br>{{ m.author }}</p>
-        </div>
-      </a>
-    {% empty %}
-      <p>Карт не найдено.</p>
-    {% endfor %}
-  </div>
-
-  {% include "partials/pagination.html" %}
+<h1>Банк карт</h1>
+{% if maps or q or year %}
+<form class="toolbar" method="get">
+  <label>Поиск по картам<input type="search" name="q" value="{{ q }}" placeholder="Название, местность или автор"></label>
+  <label>Год<select name="year"><option value="">Все годы</option>
+  {% for y in years %}<option value="{{ y|date:'Y' }}" {% if year == y|date:'Y' %}selected{% endif %}>{{ y|date:'Y' }}</option>{% endfor %}</select></label>
+  <button class="btn">Найти</button>
+  {% if q or year %}<a class="btn outline" href="{% url 'maps' %}">Сбросить</a>{% endif %}
+</form>
+{% if maps %}{% include 'core/_cards.html' %}{% else %}<p role="status">Нет подходящих карт. Измените запрос или выберите другой год.</p>{% endif %}
+{% include 'partials/pagination.html' %}
+{% else %}
+<div class="empty">{% include 'partials/icon.html' with icon='map' %}<h2>Карты готовятся к публикации</h2><p>Здесь появятся работы участников. Можно будет выбрать местность и скачать карту с дистанцией или без неё.</p><a href="{% url 'rules' %}">Как читать дистанцию →</a></div>
+{% endif %}
 {% endblock %}

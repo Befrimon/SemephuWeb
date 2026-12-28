@@ -1,0 +1,312 @@
+{
+  "GET /api/v1/maps/?q=385": {
+    "maps": [
+      {
+        "id": 1,
+        "name": "Школа № 385 · ДЕМО",
+        "location": "Учебная схема",
+        "bounds": [
+          {
+            "lat": 59.0,
+            "lon": 30.0
+          },
+          {
+            "lat": 59.0,
+            "lon": 30.008
+          },
+          {
+            "lat": 58.994,
+            "lon": 30.008
+          },
+          {
+            "lat": 58.994,
+            "lon": 30.0
+          }
+        ],
+        "description": "Вымышленные координаты. Не используйте эту схему на местности.",
+        "updated_at": "2026-12-28T15:04:32.740Z",
+        "author": "Демонстрационный набор",
+        "date": "2026-12-28",
+        "preview": "/media/maps/jpg/demo385.jpeg",
+        "file": {
+          "url": "/api/v1/maps/1/file/",
+          "format": "tiff"
+        },
+        "courses": "/api/v1/maps/1/courses/"
+      }
+    ]
+  },
+  "GET /api/v1/maps/1/courses/": {
+    "courses": [
+      {
+        "id": 1,
+        "map_id": 1,
+        "name": "Учебная дистанция 1",
+        "category": "Открытая",
+        "date": "2026-10-01",
+        "ordered": true,
+        "file": {
+          "url": "/api/v1/courses/1/file/",
+          "format": "png"
+        },
+        "start": {
+          "lat": 58.9953,
+          "lon": 30.00135,
+          "radius_m": 15,
+          "qr_id": "demo-1-start"
+        },
+        "finish": {
+          "lat": 58.9952,
+          "lon": 30.0069,
+          "radius_m": 15,
+          "qr_id": "demo-1-finish"
+        },
+        "points": [
+          {
+            "id": 1,
+            "number": 1,
+            "qr_image": null,
+            "lat": 58.99865,
+            "lon": 30.0016,
+            "radius_m": 15,
+            "qr_id": "demo-1-1"
+          },
+          {
+            "id": 2,
+            "number": 2,
+            "qr_image": null,
+            "lat": 58.9982,
+            "lon": 30.00505,
+            "radius_m": 15,
+            "qr_id": "demo-1-2"
+          },
+          {
+            "id": 3,
+            "number": 3,
+            "qr_image": null,
+            "lat": 58.9968,
+            "lon": 30.00645,
+            "radius_m": 15,
+            "qr_id": "demo-1-3"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "map_id": 1,
+        "name": "Учебная дистанция 2",
+        "category": "Открытая",
+        "date": "2026-10-01",
+        "ordered": true,
+        "file": {
+          "url": "/api/v1/courses/2/file/",
+          "format": "png"
+        },
+        "start": {
+          "lat": 58.9953,
+          "lon": 30.00135,
+          "radius_m": 15,
+          "qr_id": "demo-2-start"
+        },
+        "finish": {
+          "lat": 58.9952,
+          "lon": 30.0069,
+          "radius_m": 15,
+          "qr_id": "demo-2-finish"
+        },
+        "points": [
+          {
+            "id": 4,
+            "number": 1,
+            "qr_image": null,
+            "lat": 58.99755,
+            "lon": 30.0011,
+            "radius_m": 15,
+            "qr_id": "demo-2-1"
+          },
+          {
+            "id": 5,
+            "number": 2,
+            "qr_image": null,
+            "lat": 58.9988,
+            "lon": 30.0037,
+            "radius_m": 15,
+            "qr_id": "demo-2-2"
+          },
+          {
+            "id": 6,
+            "number": 3,
+            "qr_image": null,
+            "lat": 58.99845,
+            "lon": 30.0067,
+            "radius_m": 15,
+            "qr_id": "demo-2-3"
+          },
+          {
+            "id": 7,
+            "number": 4,
+            "qr_image": null,
+            "lat": 58.996,
+            "lon": 30.0047,
+            "radius_m": 15,
+            "qr_id": "demo-2-4"
+          }
+        ]
+      }
+    ]
+  },
+  "GET /api/v1/courses/1/": {
+    "id": 1,
+    "map_id": 1,
+    "name": "Учебная дистанция 1",
+    "category": "Открытая",
+    "date": "2026-10-01",
+    "ordered": true,
+    "file": {
+      "url": "/api/v1/courses/1/file/",
+      "format": "png"
+    },
+    "start": {
+      "lat": 58.9953,
+      "lon": 30.00135,
+      "radius_m": 15,
+      "qr_id": "demo-1-start"
+    },
+    "finish": {
+      "lat": 58.9952,
+      "lon": 30.0069,
+      "radius_m": 15,
+      "qr_id": "demo-1-finish"
+    },
+    "points": [
+      {
+        "id": 1,
+        "number": 1,
+        "qr_image": null,
+        "lat": 58.99865,
+        "lon": 30.0016,
+        "radius_m": 15,
+        "qr_id": "demo-1-1"
+      },
+      {
+        "id": 2,
+        "number": 2,
+        "qr_image": null,
+        "lat": 58.9982,
+        "lon": 30.00505,
+        "radius_m": 15,
+        "qr_id": "demo-1-2"
+      },
+      {
+        "id": 3,
+        "number": 3,
+        "qr_image": null,
+        "lat": 58.9968,
+        "lon": 30.00645,
+        "radius_m": 15,
+        "qr_id": "demo-1-3"
+      }
+    ]
+  },
+  "GET /api/v1/records/?course_id=1": {
+    "records": [
+      {
+        "id": 1,
+        "course_id": 1,
+        "course": "Учебная дистанция 1",
+        "category": "Открытая",
+        "map_id": 1,
+        "map": "Школа № 385 · ДЕМО",
+        "date": "2026-10-01",
+        "finished_at": null,
+        "time_ms": 643000,
+        "place": 1,
+        "leader_ms": null,
+        "public": true,
+        "user_name": "Участник 1 · ДЕМО"
+      },
+      {
+        "id": 2,
+        "course_id": 1,
+        "course": "Учебная дистанция 1",
+        "category": "Открытая",
+        "map_id": 1,
+        "map": "Школа № 385 · ДЕМО",
+        "date": "2026-10-01",
+        "finished_at": null,
+        "time_ms": 686000,
+        "place": 2,
+        "leader_ms": null,
+        "public": true,
+        "user_name": "Участник 2 · ДЕМО"
+      },
+      {
+        "id": 3,
+        "course_id": 1,
+        "course": "Учебная дистанция 1",
+        "category": "Открытая",
+        "map_id": 1,
+        "map": "Школа № 385 · ДЕМО",
+        "date": "2026-10-01",
+        "finished_at": null,
+        "time_ms": 729000,
+        "place": 3,
+        "leader_ms": null,
+        "public": true,
+        "user_name": "Участник 3 · ДЕМО"
+      }
+    ]
+  },
+  "POST /api/v1/results/": {
+    "request": {
+      "course_id": 1,
+      "submission_id": "5ad6363d-ae6a-43b1-b655-69442f9829a6",
+      "time_ms": 725000,
+      "finished_at": "2026-10-01T12:30:00+03:00"
+    },
+    "response": {
+      "id": 7,
+      "submission_id": "5ad6363d-ae6a-43b1-b655-69442f9829a6",
+      "course_id": 1,
+      "course": "Учебная дистанция 1",
+      "category": "Открытая",
+      "map_id": 1,
+      "map": "Школа № 385 · ДЕМО",
+      "date": "2026-10-01",
+      "finished_at": "2026-10-01T09:30:00Z",
+      "time_ms": 725000,
+      "place": null,
+      "leader_ms": null,
+      "public": false
+    }
+  },
+  "GET /api/v1/profile/": {
+    "user_id": 4,
+    "user_name": "Демо-спортсмен",
+    "stats": {
+      "count": 1,
+      "total_ms": 725000,
+      "best_ms": 725000
+    },
+    "achievements": {
+      "podiums": 0
+    },
+    "results": [
+      {
+        "id": 7,
+        "submission_id": "5ad6363d-ae6a-43b1-b655-69442f9829a6",
+        "course_id": 1,
+        "course": "Учебная дистанция 1",
+        "category": "Открытая",
+        "map_id": 1,
+        "map": "Школа № 385 · ДЕМО",
+        "date": "2026-10-01",
+        "finished_at": "2026-10-01T09:30:00Z",
+        "time_ms": 725000,
+        "place": null,
+        "leader_ms": null,
+        "public": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Новости · {{ SITE.name }}{% endblock %}
+{% block content %}
+<h1>Новости</h1>
+{% if articles %}{% include 'news/cards.html' %}{% include 'partials/pagination.html' %}
+{% else %}<div class="empty"><h2>Новостей пока нет</h2><p>Здесь будут анонсы мастер-классов и тренировок.</p><a href="{% url 'about' %}">О проекте →</a></div>{% endif %}
+{% if user.is_staff %}<p><a class="btn" href="{% url 'wagtailadmin_home' %}">Редакция Wagtail →</a></p>{% endif %}
+{% endblock %}

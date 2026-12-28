@@ -1,29 +1,35 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
 {% block title %}{{ map_item.name }} · {{ SITE.name }}{% endblock %}
 {% block content %}
-  <p class="m"><a href="{% url 'maps' %}">← Банк карт</a></p>
-
-  <div class="detail">
-    <div class="card thumb"><img src="{{ map_item.compr_file.url }}" alt="Карта «{{ map_item.name }}»"></div>
-
-    <div>
-      <h1>{{ map_item.name }}</h1>
-      <dl class="meta">
-        <dt>Местность</dt><dd>{{ map_item.location }}</dd>
-        <dt>Год</dt><dd>{{ map_item.date_added.year }}</dd>
-        <dt>Автор</dt><dd>{{ map_item.author }}</dd>
-        <dt>Добавлена</dt><dd>{{ map_item.date_added|date:"d.m.Y" }}</dd>
-      </dl>
-
-      {% if map_item.description %}
-        <p><a href="{{ map_item.description.url }}" target="_blank" rel="noopener">Файл с описанием</a></p>
-      {% endif %}
-
-      <div class="actions">
-        {% if yandex_url %}<a class="btn" href="{{ yandex_url }}" target="_blank" rel="noopener">Открыть на Яндекс.Картах</a>{% endif %}
-        <a class="btn o" href="{{ map_item.file.url }}" download>Скачать TIFF</a>
-        <a class="btn o" href="{% url 'records' %}?map={{ map_item.pk }}">Результаты на этой карте</a>
-      </div>
-    </div>
-  </div>
+<a class="back" href="{% url 'maps' %}">← Банк карт</a>
+<h1>{{ map_item.name }}</h1>
+<div class="split">
+<div>{% include 'core/_preview.html' with image=map_item.compr_file title=map_item.name %}</div>
+<section>
+<h2>Чистая карта</h2>{{ map_item.notes|linebreaks }}<p>Обновлена {{ map_item.updated_at|date:"d.m.Y" }}</p>
+<p>{{ map_item.location }} · {{ map_item.date_added|date:'d.m.Y' }}<br>Автор — {{ map_item.author }}</p>
+{% if file_size %}{% include 'core/_download.html' %}{% else %}<p>Исходный файл недоступен.</p>{% endif %}
+<div class="actions">
+{% if map_item.description %}<a href="{{ map_item.description.url }}">Описание карты ↗</a>{% endif %}
+{% if yandex_url %}<a href="{{ yandex_url }}">Яндекс Карты ↗</a>{% endif %}
+<a href="{% url 'records' %}?map={{ map_item.pk }}">Результаты на карте →</a></div>
+</section>
+</div>
+{% if routes %}<h2 class="section">Дистанции</h2>
+{% for route in routes %}
+<section class="split route">
+<div>{% include 'core/_preview.html' with image=route.route_image title=route.name %}</div>
+<div><h3>{{ route.name }} · {{ route.category }}</h3>
+<p>{{ route.date|date:'d.m.Y' }} · КП — {{ route.points.all|length }} · {% if route.ordered %}По порядку{% else %}По выбору{% endif %}</p>
+<details><summary>Координаты и радиусы</summary>
+<p>Старт · {{ route.start.lat }}, {{ route.start.lon }} · {{ route.start_radius }} м</p>
+{% for point in route.points.all %}<p>КП {{ point.number }} · {{ point.coordinates.lat }}, {{ point.coordinates.lon }} · {{ point.radius }} м</p>{% endfor %}
+<p>Финиш · {{ route.finish.lat }}, {{ route.finish.lon }} · {{ route.finish_radius }} м</p></details>
+{% include 'core/_download.html' %}</div>
+</section>
+{% endfor %}{% endif %}
+<dialog id="viewer" aria-label="Просмотр карты">
+  <div class="actions"><button class="square" aria-label="Уменьшить">−</button><button class="square" aria-label="Увеличить">+</button><button class="btn">Закрыть</button></div>
+  <div class="canvas" tabindex="0"><img alt=""></div>
+</dialog>
 {% endblock %}

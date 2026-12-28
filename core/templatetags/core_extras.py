@@ -6,7 +6,7 @@ register = template.Library()
 @register.filter
 def duration(value):
     """timedelta -> 42:15 или 1:05:09"""
-    if not value:
+    if value is None:
         return "—"
     total = int(value.total_seconds())
     hours, rest = divmod(total, 3600)
@@ -14,3 +14,8 @@ def duration(value):
     if hours:
         return f"{hours}:{minutes:02d}:{seconds:02d}"
     return f"{minutes:02d}:{seconds:02d}"
+
+@register.simple_tag
+def download_id():
+    from uuid import uuid4
+    return uuid4()

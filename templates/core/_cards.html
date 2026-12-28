@@ -1,0 +1,8 @@
+<div class="grid">
+{% for m in maps %}
+<a class="panel map-card" href="{% url 'map_detail' m.pk %}">
+  {% include 'core/_preview.html' with image=m.compr_file title=m.name %}
+  <div><h3>{{ m.name }} ↗</h3><p>{{ m.location }} · {{ m.date_added|date:"Y" }}<br>{{ m.author }}</p></div>
+</a>
+{% endfor %}
+</div>

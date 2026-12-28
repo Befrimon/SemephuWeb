@@ -1,13 +1,10 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
 {% block title %}Регистрация · {{ SITE.name }}{% endblock %}
 {% block content %}
-  <div class="auth card">
-    <h1 style="font-size:26px">Регистрация</h1>
-    <form method="post">
-      {% csrf_token %}
-      {{ form.as_div }}
-      <button class="btn" type="submit">Создать аккаунт</button>
-    </form>
-    <p class="m">Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
-  </div>
+<section class="panel auth">
+  <h1>Регистрация</h1>
+  <p>Один аккаунт для сайта и приложения. В профиле сохраняются результаты и статистика.</p>
+  {% include 'registration/_form.html' with action='Создать аккаунт' %}
+  <p>Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
+</section>
 {% endblock %}
