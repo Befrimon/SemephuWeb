@@ -8,3 +8,4 @@ django-environ>=0.12
 whitenoise>=6.7
 gunicorn
 Pillow
+openpyxl>=3.1,<4

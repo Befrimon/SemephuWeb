@@ -10,6 +10,7 @@
         --name "Название соревнования" --date ГГГГ-ММ-ДД --dry-run
 Если сводка выглядит верно — тот же запуск без --dry-run.
 """
+from contextlib import closing
 from datetime import date, timedelta
 
 import openpyxl
@@ -31,7 +32,11 @@ def norm_group(g):
 
 
 def read_protocol(path):
-    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    with closing(openpyxl.load_workbook(path, read_only=True, data_only=True)) as wb:
+        return parse_protocol(wb)
+
+
+def parse_protocol(wb):
 
     participants = []  # лист «Участники»: фамилия, имя, группа (без заголовка)
     for row in wb['Участники'].iter_rows(values_only=True):
@@ -48,13 +53,14 @@ def read_protocol(path):
             continue
         place = row[idx['Место']]
         lag = row[idx['Отставание (мс)']]
+        status = row[idx['Статус']]
         results.append({
             'surname': str(row[idx['Фамилия']]).strip(),
             'name': str(row[idx['Имя']]).strip(),
             'group': norm_group(row[idx['Группа']]),
-            'status': row[idx['Статус']],
+            'status': status,
             'place': place if place and place > 0 else None,
-            'time_ms': int(row[idx['Результат (мс)']]),
+            'time_ms': int(row[idx['Результат (мс)']]) if status == 1 else None,
             'lag_ms': None if lag is None else int(lag),
         })
     return participants, results
@@ -114,11 +120,14 @@ class Command(BaseCommand):
                 skipped += 1
                 continue
             time = timedelta(milliseconds=r['time_ms'])
-            leader = None if r['lag_ms'] is None else time - timedelta(milliseconds=r['lag_ms'])
+            course = courses[r['group']]
+            if course.leader_time is None and (r['lag_ms'] is not None or r['place'] == 1):
+                course.leader_time = time - timedelta(milliseconds=r['lag_ms'] or 0)
+                course.save(update_fields=['leader_time'])
             _, created = Result.objects.get_or_create(
                 user=users[(r['surname'], r['name'])],
-                course=courses[r['group']],
-                defaults={'time': time, 'place': r['place'], 'leader_time': leader,
+                course=course,
+                defaults={'time': time, 'place': r['place'],
                           'splits_url': '', 'public': opts['public']},
             )
             new_results += created

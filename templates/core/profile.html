@@ -18,7 +18,7 @@
             <td><a href="{% url 'map_detail' r.course.map_id %}">{{ r.course.map.name }}</a></td>
             <td>{{ r.course.category }}</td>
             <td>{{ r.time|duration }}</td>
-            <td>{{ r.leader_time|duration }}</td>
+            <td>{{ r.course.leader_time|duration }}</td>
             <td>{% if r.public and r.course.public %}<span class="badge">Виден всем</span>{% else %}<span class="badge hid">Только вам</span>{% endif %}</td>
           </tr>
         {% empty %}

@@ -24,7 +24,7 @@ class MapList(ListView):
         year = self.request.GET.get("year", "").strip()
         if q:
             qs = qs.filter(Q(name__icontains=q) | Q(location__icontains=q) | Q(author__icontains=q))
-        if year.isdigit():
+        if len(year) <= 4 and year.isdecimal() and int(year) > 0:
             qs = qs.filter(date_added__year=int(year))
         return qs
 
@@ -101,7 +101,7 @@ class RecordsView(ListView):
             "course": g.get("course", "").strip(),
             "category": g.get("category", "").strip(),
             "q": g.get("q", "").strip(),
-            "map": map_id if map_id.isdigit() else "",
+            "map": map_id if len(map_id) <= 19 and map_id.isdecimal() else "",
             "date_from": _date(g.get("date_from", "")),
             "date_to": _date(g.get("date_to", "")),
             "sort": sort if sort in SORTS else "",
