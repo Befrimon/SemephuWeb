@@ -235,3 +235,6 @@ html.a11y {font-size:125%;--ink:#000;--bg:white;--forest:#000;--dark:#000;--line
 }
 .preview + button {margin-top:.75rem}
 .editor {margin-top:2rem}
+.preview:has(.missing-map) {aspect-ratio:auto;background:var(--bg);border:1px dashed var(--line)}
+.missing-map {display:grid;justify-items:center;gap:.5rem;padding:2rem .5rem;color:var(--muted);font-size:.95rem}
+.missing-map .icon {width:2rem;height:2rem;color:var(--forest)}

@@ -1,4 +1,9 @@
+{% load core_extras %}
 <div class="preview">
-  {% if image %}<img loading="lazy" src="{{ image.url }}" alt="Карта «{{ title }}»">{% endif %}
-  <span {% if image %}hidden{% endif %}>Изображение недоступно</span>
+  {% if image|file_available %}
+    <img loading="lazy" src="{{ image.url }}" alt="Карта «{{ title }}»">
+    <span hidden>Изображение недоступно</span>
+  {% else %}
+    <span class="missing-map">{% include 'partials/icon.html' with icon='map' %}Превью пока недоступно</span>
+  {% endif %}
 </div>

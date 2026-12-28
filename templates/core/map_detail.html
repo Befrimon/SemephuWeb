@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load core_extras %}
 {% block title %}{{ map_item.name }} · {{ SITE.name }}{% endblock %}
 {% block content %}
 <a class="back" href="{% url 'maps' %}">← Банк карт</a>
@@ -10,7 +11,7 @@
 <p>{{ map_item.location }} · {{ map_item.date_added|date:'d.m.Y' }}<br>Автор — {{ map_item.author }}</p>
 {% if file_size %}{% include 'core/_download.html' %}{% else %}<p>Исходный файл недоступен.</p>{% endif %}
 <div class="actions">
-{% if map_item.description %}<a href="{{ map_item.description.url }}">Описание карты ↗</a>{% endif %}
+{% if map_item.description|file_available %}<a href="{{ map_item.description.url }}">Описание карты ↗</a>{% endif %}
 {% if yandex_url %}<a href="{{ yandex_url }}">Яндекс Карты ↗</a>{% endif %}
 <a href="{% url 'records' %}?map={{ map_item.pk }}">Результаты на карте →</a></div>
 </section>
@@ -25,7 +26,7 @@
 <p>Старт · {{ route.start.lat }}, {{ route.start.lon }} · {{ route.start_radius }} м</p>
 {% for point in route.points.all %}<p>КП {{ point.number }} · {{ point.coordinates.lat }}, {{ point.coordinates.lon }} · {{ point.radius }} м</p>{% endfor %}
 <p>Финиш · {{ route.finish.lat }}, {{ route.finish.lon }} · {{ route.finish_radius }} м</p></details>
-{% include 'core/_download.html' %}</div>
+{% if route.route_file|file_available %}{% include 'core/_download.html' %}{% else %}<p>Файл дистанции недоступен.</p>{% endif %}</div>
 </section>
 {% endfor %}{% endif %}
 <dialog id="viewer" aria-label="Просмотр карты">

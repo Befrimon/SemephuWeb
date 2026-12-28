@@ -1,6 +1,9 @@
 from django import template
 
+from core.catalog import file_available
+
 register = template.Library()
+register.filter("file_available", file_available)
 
 
 @register.filter

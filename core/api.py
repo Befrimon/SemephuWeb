@@ -17,6 +17,7 @@ from django.views.decorators.cache import never_cache
 
 from .catalog import (
     account_data,
+    file_available,
     open_download,
     public_results,
     public_routes,
@@ -87,7 +88,7 @@ def sign_out(request, data):
 
 
 def file_info(field, view, pk):
-    if not field:
+    if not file_available(field):
         return None
     return {"url": reverse(view, args=[pk]), "format": Path(field.name).suffix[1:].lower()}
 
@@ -102,7 +103,7 @@ def map_data(item):
         "updated_at": item.updated_at,
         "author": item.author,
         "date": item.date_added,
-        "preview": item.compr_file.url if item.compr_file else None,
+        "preview": item.compr_file.url if file_available(item.compr_file) else None,
         "file": file_info(item.file, "api-map-file", item.pk),
         "courses": reverse("api-courses", args=[item.pk]),
     }
@@ -141,7 +142,7 @@ def course_data(course):
             {
                 "id": p.pk,
                 "number": p.number,
-                "qr_image": p.QR.url if p.QR else None,
+                "qr_image": p.QR.url if file_available(p.QR) else None,
                 **checkpoint(p.coordinates, p.radius, p.qr_id),
             }
             for p in course.points.all()

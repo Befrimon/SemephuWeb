@@ -172,3 +172,15 @@ class IntegrationTests(TestCase):
         self.assertContains(contacts, 'https://cdutt.kirov.spb.ru/')
         self.assertContains(contacts, 'mailto:svetlanov.konstantin@yandex.ru')
         self.assertContains(contacts, 'tel:+79217914463')
+
+    def test_legacy_map_without_media(self):
+        for field in (self.item.file, self.item.compr_file):
+            field.storage.delete(field.name)
+        entry = self.client.get(self.base+'maps/').json()['maps'][0]
+        self.assertIsNone(entry['file'])
+        self.assertIsNone(entry['preview'])
+        self.assertNotContains(self.client.get('/maps/'), self.item.compr_file.url)
+        self.assertContains(self.client.get(self.path), 'Превью пока недоступно')
+        response = self.client.post(self.path+'download/', {'request_id': str(uuid4())})
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(Download.objects.exists())

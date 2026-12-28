@@ -73,6 +73,14 @@ def account_data(user):
     }
 
 
+def file_available(field):
+    """Legacy dumps may reference media that has not been restored yet."""
+    try:
+        return bool(field and field.storage.exists(field.name))
+    except OSError:
+        return False
+
+
 def open_download(field):
     if not field:
         raise Http404
