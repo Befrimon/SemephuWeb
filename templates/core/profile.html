@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load core_extras %}
+{% block title %}Профиль · {{ SITE.name }}{% endblock %}
+{% block content %}
+  <h1>Мои результаты</h1>
+  <div class="tb">
+    <table class="rec">
+      <thead>
+        <tr>
+          <th>Соревнование</th><th>Дата</th><th>Карта</th><th>Группа</th><th>Результат</th><th>Время лидера</th><th>Доступ</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in results %}
+          <tr>
+            <td>{% if r.splits_url %}<a href="{{ r.splits_url }}" target="_blank" rel="noopener" title="Сплиты на внешнем сайте">{{ r.course.name }}</a>{% else %}{{ r.course.name }}{% endif %}</td>
+            <td>{{ r.course.date|date:"d.m.Y" }}</td>
+            <td><a href="{% url 'map_detail' r.course.map_id %}">{{ r.course.map.name }}</a></td>
+            <td>{{ r.course.category }}</td>
+            <td>{{ r.time|duration }}</td>
+            <td>{{ r.leader_time|duration }}</td>
+            <td>{% if r.public and r.course.public %}<span class="badge">Виден всем</span>{% else %}<span class="badge hid">Только вам</span>{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7">У вас пока нет результатов.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% include "partials/pagination.html" %}
+{% endblock %}

@@ -1,0 +1,143 @@
+﻿{% extends "base.html" %}
+{% load static core_extras %}
+{% block title %}Рекорды · {{ SITE.name }}{% endblock %}
+{% block content %}
+  <h1>Результаты соревнований</h1>
+
+  {# одна форма на всю таблицу: поля фильтров в заголовках подключены к ней атрибутом form="f" #}
+  <form id="f" method="get" action="{% url 'records' %}">
+    {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+    {% if sort_dir %}<input type="hidden" name="dir" value="{{ sort_dir }}">{% endif %}
+  </form>
+
+  {% if has_filters %}
+    <ul class="chips" aria-label="Выбранные фильтры">
+      {% if f_course %}<li>Соревнование: {{ f_course }}<a href="{% querystring course=None page=None %}" aria-label="Убрать фильтр">×</a></li>{% endif %}
+      {% if f_q %}<li>Имя: {{ f_q }}<a href="{% querystring q=None page=None %}" aria-label="Убрать фильтр">×</a></li>{% endif %}
+      {% if f_category %}<li>Группа: {{ f_category }}<a href="{% querystring category=None page=None %}" aria-label="Убрать фильтр">×</a></li>{% endif %}
+      {% if f_date_from or f_date_to %}<li>Дата: {% if f_date_from %}с {{ f_date_from }}{% endif %} {% if f_date_to %}по {{ f_date_to }}{% endif %}<a href="{% querystring date_from=None date_to=None page=None %}" aria-label="Убрать фильтр">×</a></li>{% endif %}
+      {% if f_map %}<li>Карта: {{ f_map_name }}<a href="{% querystring map=None page=None %}" aria-label="Убрать фильтр">×</a></li>{% endif %}
+      <li><a href="{% url 'records' %}">Сбросить всё</a></li>
+    </ul>
+  {% endif %}
+
+  <div class="tb">
+    <table class="rec">
+      <thead>
+        <tr>
+          <th aria-sort="{{ cols.course.aria }}">
+            <div class="th"><span>{{ cols.course.label }}</span>
+              {% include "core/_sort.html" with col=cols.course key="course" %}
+              <details class="flt{% if cols.course.filtered %} on{% endif %}">
+                <summary aria-label="Фильтр: {{ cols.course.label }}">{% include "core/_funnel.html" %}</summary>
+                <div class="pop">
+                  <label>Соревнование
+                    <select name="course" form="f">
+                      <option value="">Все</option>
+                      {% for n in course_names %}<option value="{{ n }}"{% if n == f_course %} selected{% endif %}>{{ n }}</option>{% endfor %}
+                    </select>
+                  </label>
+                  <button class="btn" type="submit" form="f">Применить</button>
+                  <a class="btn o" href="{% querystring course=None page=None %}">Сбросить</a>
+                </div>
+              </details>
+            </div>
+          </th>
+
+          <th aria-sort="{{ cols.name.aria }}">
+            <div class="th"><span>{{ cols.name.label }}</span>
+              {% include "core/_sort.html" with col=cols.name key="name" %}
+              <details class="flt{% if cols.name.filtered %} on{% endif %}">
+                <summary aria-label="Фильтр: {{ cols.name.label }}">{% include "core/_funnel.html" %}</summary>
+                <div class="pop">
+                  <label>Часть имени
+                    <input type="search" name="q" value="{{ f_q }}" form="f">
+                  </label>
+                  <button class="btn" type="submit" form="f">Применить</button>
+                  <a class="btn o" href="{% querystring q=None page=None %}">Сбросить</a>
+                </div>
+              </details>
+            </div>
+          </th>
+
+          <th aria-sort="{{ cols.time.aria }}">
+            <div class="th"><span>{{ cols.time.label }}</span>
+              {% include "core/_sort.html" with col=cols.time key="time" %}
+            </div>
+          </th>
+
+          <th aria-sort="{{ cols.category.aria }}">
+            <div class="th"><span>{{ cols.category.label }}</span>
+              {% include "core/_sort.html" with col=cols.category key="category" %}
+              <details class="flt{% if cols.category.filtered %} on{% endif %}">
+                <summary aria-label="Фильтр: {{ cols.category.label }}">{% include "core/_funnel.html" %}</summary>
+                <div class="pop">
+                  <label>Группа
+                    <select name="category" form="f">
+                      <option value="">Все</option>
+                      {% for c in categories %}<option value="{{ c }}"{% if c == f_category %} selected{% endif %}>{{ c }}</option>{% endfor %}
+                    </select>
+                  </label>
+                  <button class="btn" type="submit" form="f">Применить</button>
+                  <a class="btn o" href="{% querystring category=None page=None %}">Сбросить</a>
+                </div>
+              </details>
+            </div>
+          </th>
+
+          <th aria-sort="{{ cols.date.aria }}">
+            <div class="th"><span>{{ cols.date.label }}</span>
+              {% include "core/_sort.html" with col=cols.date key="date" %}
+              <details class="flt{% if cols.date.filtered %} on{% endif %}">
+                <summary aria-label="Фильтр: {{ cols.date.label }}">{% include "core/_funnel.html" %}</summary>
+                <div class="pop">
+                  <label>С даты <input type="date" name="date_from" value="{{ f_date_from }}" form="f"></label>
+                  <label>По дату <input type="date" name="date_to" value="{{ f_date_to }}" form="f"></label>
+                  <button class="btn" type="submit" form="f">Применить</button>
+                  <a class="btn o" href="{% querystring date_from=None date_to=None page=None %}">Сбросить</a>
+                </div>
+              </details>
+            </div>
+          </th>
+
+          <th aria-sort="{{ cols.map.aria }}">
+            <div class="th"><span>{{ cols.map.label }}</span>
+              {% include "core/_sort.html" with col=cols.map key="map" %}
+              <details class="flt{% if cols.map.filtered %} on{% endif %}">
+                <summary aria-label="Фильтр: {{ cols.map.label }}">{% include "core/_funnel.html" %}</summary>
+                <div class="pop">
+                  <label>Карта
+                    <select name="map" form="f">
+                      <option value="">Все</option>
+                      {% for m in map_choices %}<option value="{{ m.pk }}"{% if m.pk|stringformat:"d" == f_map %} selected{% endif %}>{{ m.name }}</option>{% endfor %}
+                    </select>
+                  </label>
+                  <button class="btn" type="submit" form="f">Применить</button>
+                  <a class="btn o" href="{% querystring map=None page=None %}">Сбросить</a>
+                </div>
+              </details>
+            </div>
+          </th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for r in results %}
+          <tr>
+            <td><a href="{% querystring course=r.course.name page=None %}">{{ r.course.name }}</a></td>
+            <td>{% if r.splits_url %}<a href="{{ r.splits_url }}" target="_blank" rel="noopener" title="Сплиты на внешнем сайте">{{ r.user.user_name }}</a>{% else %}{{ r.user.user_name }}{% endif %}</td>
+            <td>{% if r.splits_url %}<a href="{{ r.splits_url }}" target="_blank" rel="noopener" title="Сплиты на внешнем сайте">{{ r.time|duration }}</a>{% else %}{{ r.time|duration }}{% endif %}</td>
+            <td><a href="{% querystring category=r.course.category page=None %}">{{ r.course.category }}</a></td>
+            <td>{{ r.course.date|date:"d.m.Y" }}</td>
+            <td><a href="{% url 'map_detail' r.course.map_id %}">Перейти к карте →</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6">Результатов не найдено. <a href="{% url 'records' %}">Сбросить фильтры</a></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% include "partials/pagination.html" %}
+  <script src="{% static 'js/records.js' %}" defer></script>
+{% endblock %}

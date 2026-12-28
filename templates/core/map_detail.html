@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ map_item.name }} · {{ SITE.name }}{% endblock %}
+{% block content %}
+  <p class="m"><a href="{% url 'maps' %}">← Банк карт</a></p>
+
+  <div class="detail">
+    <div class="card thumb"><img src="{{ map_item.compr_file.url }}" alt="Карта «{{ map_item.name }}»"></div>
+
+    <div>
+      <h1>{{ map_item.name }}</h1>
+      <dl class="meta">
+        <dt>Местность</dt><dd>{{ map_item.location }}</dd>
+        <dt>Год</dt><dd>{{ map_item.date_added.year }}</dd>
+        <dt>Автор</dt><dd>{{ map_item.author }}</dd>
+        <dt>Добавлена</dt><dd>{{ map_item.date_added|date:"d.m.Y" }}</dd>
+      </dl>
+
+      {% if map_item.description %}
+        <p><a href="{{ map_item.description.url }}" target="_blank" rel="noopener">Файл с описанием</a></p>
+      {% endif %}
+
+      <div class="actions">
+        {% if yandex_url %}<a class="btn" href="{{ yandex_url }}" target="_blank" rel="noopener">Открыть на Яндекс.Картах</a>{% endif %}
+        <a class="btn o" href="{{ map_item.file.url }}" download>Скачать TIFF</a>
+        <a class="btn o" href="{% url 'records' %}?map={{ map_item.pk }}">Результаты на этой карте</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

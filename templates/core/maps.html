@@ -1,0 +1,33 @@
+﻿{% extends "base.html" %}
+{% block title %}Банк карт · {{ SITE.name }}{% endblock %}
+{% block content %}
+  <h1>Банк карт</h1>
+
+  <form class="f" method="get">
+    <input type="search" name="q" value="{{ q }}" placeholder="Название, местность или автор" aria-label="Поиск по картам">
+    <select name="year" aria-label="Год">
+      <option value="">Год: все</option>
+      {% for y in years %}
+        <option value="{{ y.year }}"{% if year == y.year|stringformat:"d" %} selected{% endif %}>{{ y.year }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">Найти</button>
+    {% if q or year %}<a class="btn o" href="{% url 'maps' %}">Сбросить</a>{% endif %}
+  </form>
+
+  <div class="grid">
+    {% for m in maps %}
+      <a class="card" href="{% url 'map_detail' m.pk %}">
+        <div class="thumb"><img src="{{ m.compr_file.url }}" alt="Карта «{{ m.name }}»" loading="lazy"></div>
+        <div class="card-b">
+          <h3>{{ m.name }}</h3>
+          <p class="m">{{ m.location }} · {{ m.date_added.year }}<br>{{ m.author }}</p>
+        </div>
+      </a>
+    {% empty %}
+      <p>Карт не найдено.</p>
+    {% endfor %}
+  </div>
+
+  {% include "partials/pagination.html" %}
+{% endblock %}

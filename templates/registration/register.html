@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Регистрация · {{ SITE.name }}{% endblock %}
+{% block content %}
+  <div class="auth card">
+    <h1 style="font-size:26px">Регистрация</h1>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <button class="btn" type="submit">Создать аккаунт</button>
+    </form>
+    <p class="m">Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
+  </div>
+{% endblock %}

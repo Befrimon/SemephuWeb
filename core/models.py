@@ -64,6 +64,8 @@ class Course(models.Model):
                             verbose_name='Карта')
     # points — ссылка на таблицу CoursePoint
     category = models.CharField('Возрастная группа', max_length=50)
+    leader_time = models.DurationField('Время лидера', null=True, blank=True)
+    date = models.DateField('Дата соревнования', default=date.today)
     public = models.BooleanField('Доступно всем пользователям', default=False)
     # Нужны, чтобы public=False имело смысл («только создателю и приглашённым»).
     creator = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
@@ -111,7 +113,7 @@ class Result(models.Model):
                                verbose_name='Дистанция')
     time = models.DurationField('Время прохождения')
     place = models.PositiveIntegerField('Место', null=True, blank=True)
-    leader_time = models.DurationField('Время лидера', null=True, blank=True)
+    splits_url = models.URLField('Ссылка на сплиты (внешний сайт)', blank=True)
     # delta_time — ссылка на таблицу с отметками
     public = models.BooleanField('Доступно всем пользователям', default=False)
     class Meta:

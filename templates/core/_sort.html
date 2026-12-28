@@ -1,0 +1,3 @@
+<a class="sb" href="{% querystring sort=key dir=col.next_dir page=None %}" aria-label="Сортировать по столбцу «{{ col.label }}»" title="Сортировка">
+  {% if col.state == 'asc' %}▲{% elif col.state == 'desc' %}▼{% else %}⇅{% endif %}
+</a>
